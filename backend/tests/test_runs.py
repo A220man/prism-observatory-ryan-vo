@@ -65,3 +65,41 @@ async def test_list_runs():
         data = response.json()
         assert data["total"] >= 2
         assert len(data["items"]) >= 2
+
+@pytest.mark.asyncio
+async def test_update_run():
+    """Test that a run's status and logs can be updated via API."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        agent_id = await _create_agent(client, "Update Run Agent")
+        create_resp = await client.post("/api/runs", json={"agent_id": agent_id})
+        assert create_resp.status_code == 201
+        run_id = create_resp.json()["id"]
+
+        # Update the run's status and logs
+        update_resp = await client.patch(
+            f"/api/runs/{run_id}",
+            json={"status": "failed", "logs": ["Old log", "New log"]},
+        )
+        assert update_resp.status_code == 200, update_resp.text
+        data = update_resp.json()
+        assert data["status"] == "failed"
+        assert data["logs"] == ["Old log", "New log"]
+
+@pytest.mark.asyncio
+async def test_delete_run():
+    """Test that a run can be deleted via API."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        agent_id = await _create_agent(client, "Delete Run Agent")
+        create_resp = await client.post("/api/runs", json={"agent_id": agent_id})
+        assert create_resp.status_code == 201
+        run_id = create_resp.json()["id"]
+
+        # Delete the run
+        delete_resp = await client.delete(f"/api/runs/{run_id}")
+        assert delete_resp.status_code == 204, delete_resp.text
+
+        # Verify it's gone
+        get_resp = await client.get(f"/api/runs/{run_id}")
+        assert get_resp.status_code == 404
