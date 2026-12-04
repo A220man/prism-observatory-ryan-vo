@@ -1,4 +1,4 @@
-import type { Agent, AgentCreate, AgentUpdate, AgentListResponse } from '../types/agent';
+import type { Agent, AgentCreate, AgentUpdate, AgentListResponse, Run, RunListResponse } from '../types';
 
 const API_BASE = '/api';
 
@@ -47,4 +47,29 @@ export const agentsApi = {
 
   delete: (id: string): Promise<void> =>
     fetchJson<void>(`/agents/${id}`, { method: 'DELETE' }),
+};
+
+export const runsApi = {
+  list: (params?: {
+    page?: number;
+    page_size?: number;
+    agent_id?: string;
+    status?: string;
+  }): Promise<RunListResponse> => {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.page_size) searchParams.set('page_size', String(params.page_size));
+    if (params?.agent_id) searchParams.set('agent_id', params.agent_id);
+    if (params?.status) searchParams.set('status', params.status);
+    const query = searchParams.toString();
+    return fetchJson<RunListResponse>(`/runs${query ? `?${query}` : ''}`);
+  },
+
+  get: (id: string): Promise<Run> => fetchJson<Run>(`/runs/${id}`),
+
+  create: (data: RunCreate): Promise<Run> =>
+    fetchJson<Run>('/runs', { method: 'POST', body: JSON.stringify(data) }),
+
+  delete: (id: string): Promise<void> =>
+    fetchJson<void>(`/runs/${id}`, { method: 'DELETE' }),
 };

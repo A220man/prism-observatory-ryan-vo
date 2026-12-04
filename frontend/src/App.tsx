@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { AgentList } from './components/AgentList';
 import { AgentForm } from './components/AgentForm';
+import { RunList } from './components/RunList';
 import type { Agent } from './types/agent';
+import type { Run } from './types/run';
 import './App.css';
 
 interface HealthResponse {
@@ -9,7 +11,7 @@ interface HealthResponse {
   service: string;
 }
 
-type Tab = 'health' | 'agents';
+type Tab = 'health' | 'agents' | 'runs';
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('health');
@@ -18,6 +20,7 @@ function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
+  const [agentIdForRuns, setAgentIdForRuns] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     async function fetchHealth() {
@@ -57,6 +60,65 @@ function App() {
     setEditingAgent(null);
   };
 
+  useEffect(() => {
+    async function fetchRunsForAgent() {
+      if (!agentIdForRuns) return;
+      try {
+        const response = await fetch(`/api/runs?agent_id=${agentIdForRuns}`, {
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setRuns(data.items);
+        setTotalRuns(data.total);
+      } catch (err) {
+        setErrorRuns(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoadingRuns(false);
+      }
+    }
+    fetchRunsForAgent();
+  }, [agentIdForRuns]);
+
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [totalRuns, setTotalRuns] = useState(0);
+  const [loadingRuns, setLoadingRuns] = useState(true);
+  const [errorRuns, setErrorRuns] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchRuns() {
+      setLoadingRuns(true);
+      setErrorRuns(null);
+      try {
+        const response = await fetch('/api/runs', {
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        setRuns(data.items);
+        setTotalRuns(data.total);
+      } catch (err) {
+        setErrorRuns(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoadingRuns(false);
+      }
+    }
+    fetchRuns();
+  }, []);
+
+  const handleCreateRun = () => {
+    if (!agentIdForRuns) return;
+    fetch('/api/runs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent_id: agentIdForRuns, command: 'echo hello' }),
+    }).then(() => fetchRuns());
+  };
+
   if (healthLoading) {
     return (
       <div className="app">
@@ -92,6 +154,14 @@ function App() {
           className={activeTab === 'agents' ? 'active' : ''}
         >
           Agents
+        </button>
+        <button
+          role="tab"
+          aria-selected={activeTab === 'runs'}
+          onClick={() => setActiveTab('runs')}
+          className={activeTab === 'runs' ? 'active' : ''}
+        >
+          Runs
         </button>
       </nav>
       <main>
@@ -143,6 +213,21 @@ function App() {
               </button>
             </div>
             <AgentList onEdit={handleEditAgent} />
+          </section>
+        )}
+
+        {activeTab === 'runs' && (
+          <section className="tab-panel">
+            <div className="panel-header">
+              <h2>Run History</h2>
+              <button className="btn btn-primary" onClick={handleCreateRun}>
+                Create Run
+              </button>
+              <p className="muted">
+                {totalRuns} total run{s: totalRuns !== 1}
+              </p>
+            </div>
+            <RunList agentId={agentIdForRuns} onAgentSelect={(id) => setAgentIdForRuns(id)} />
           </section>
         )}
       </main>
