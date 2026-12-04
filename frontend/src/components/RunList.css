@@ -1,0 +1,94 @@
+/* RunList component styles */
+.run-list {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.run-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.run-list-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.run-list-header .filter-input {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+}
+
+.run-list-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.run-list-table th,
+.run-list-table td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.run-list-table th {
+  background-color #f1f5f9;
+  font-weight: 600;
+  color: #475569;
+}
+
+.run-list-table tbody tr {
+  background-color: #fff;
+}
+
+.run-list-table tbody tr:nth-child(odd) {
+  background-color #f8f9fa;
+}
+
+.run-list-table .status-badge {
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.run-list-table .status-badge.started {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+.run-list-table .status-badge.completed {
+  background-color: #c6f6d5;
+  color: #059669;
+}
+
+.run-list-table .status-badge.failed {
+  background-color: #f87171;
+  color: #b91c1c;
+}
+
+.run-list-table .empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: #64748b;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+  gap: 0.25rem;
+}
+
+.page-info {
+  padding: 0 0.5rem;
+  color: #64748b;
+  font-size: 0.875rem;
+}
