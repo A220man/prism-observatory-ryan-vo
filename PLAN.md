@@ -37,7 +37,7 @@ Tests: `backend/tests/test_agents.py`, `frontend/tests/App.test.tsx`, `frontend/
 
 ### agent-runs — Agent Run History and Execution
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Trigger agent runs via API
