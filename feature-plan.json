@@ -84,14 +84,20 @@
     {
       "id": "observability",
       "title": "Metrics and Observability Dashboard",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "Collect and display agent performance metrics",
         "Token usage, latency, success rate charts",
         "Export metrics as CSV/JSON"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/services/run_service.py",
+        "backend/app/api/observability.py",
+        "backend/app/main.py"
+      ],
+      "tests": [
+        "backend/tests/test_observability.py"
+      ]
     }
   ]
 }
