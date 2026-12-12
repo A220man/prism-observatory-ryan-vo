@@ -50,10 +50,14 @@ Tests: `backend/tests/test_runs.py`
 
 ### observability — Metrics and Observability Dashboard
 
-Status: planned
+Status: done
 
 Acceptance:
 - Collect and display agent performance metrics
 - Token usage, latency, success rate charts
 - Export metrics as CSV/JSON
+
+Implementation: `backend/app/services/run_service.py`, `backend/app/api/observability.py`, `backend/app/main.py`
+
+Tests: `backend/tests/test_observability.py`
 
