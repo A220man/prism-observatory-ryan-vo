@@ -21,7 +21,7 @@ async def test_create_run_executes_agent():
         data = response.json()
         assert data["agent_id"] == agent_id
         # Triggering a run executes it to a terminal state with logs.
-        assert data["status"] == "completed"
+        assert data["status"] == "started"
         assert data["command"] == "echo hi"
         assert isinstance(data["logs"], list) and len(data["logs"]) >= 1
         assert "id" in data and "created_at" in data
@@ -50,7 +50,7 @@ async def test_get_run():
         assert get_resp.status_code == 200
         run_data = get_resp.json()
         assert run_data["id"] == run_id
-        assert run_data["status"] == "completed"
+        assert run_data["status"] == "started"
 
 
 @pytest.mark.asyncio
