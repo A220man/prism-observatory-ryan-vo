@@ -96,6 +96,7 @@ class ObservabilityService:
                 {
                     "id": run.id,
                     "agent_id": run.agent_id,
+                    "agent_name": _agent_service.get(run.agent_id).name if _agent_service else run.agent_id,
                     "status": run.status,
                     "created_at": run.created_at.isoformat() if run.created_at else None,
                     "tokens": meta.get("tokens", 0),
