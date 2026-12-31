@@ -158,3 +158,33 @@ def test_empty_export():
     json_data = observability.export_metrics_json()
     assert json_data["summary"]["total_runs"] == 0
     assert json_data["summary"]["total_tokens"] == 0
+def test_export_metrics_json_with_agent_name():
+    """JSON export should include agent name alongside agent_id."""
+    # Create an agent
+    agent = agent_service.create(AgentCreate(name="agent-name-test"))
+    
+    # Set up agent service for run_service
+    setup_agent_service()
+    
+    run = run_service.create(RunCreate(agent_id=agent.id))
+    observability.record_run_meta(
+        run.id,
+        tokens=50,
+        start_time=datetime.now(UTC),
+        end_time=datetime.now(UTC) + timedelta(seconds=3.0),
+    )
+    from app.models.run import RunUpdate
+    run_service.update(run.id, RunUpdate(status=RunStatus.COMPLETED))
+    
+    data = observability.export_metrics_json()
+    assert "summary" in data
+    assert "runs" in data
+    assert data["summary"]["total_runs"] == 1
+    assert data["summary"]["total_tokens"] == 50
+    assert len(data["runs"]) == 1
+    run_data = data["runs"][0]
+    assert run_data["id"] == run.id
+    assert run_data["tokens"] == 50
+    assert run_data["agent_name"] == "agent-name-test", f"Expected agent-name-test, got {run_data.get('agent_name')}"
+    # agent_id should match the agent's ID
+    assert run_data["agent_id"] == agent.id
